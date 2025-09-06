@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Almaza Bay Warehouse</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      text-align: center;
+      background: linear-gradient(135deg, #0a3d62, #1e5799, #3b8d99);
+      background-size: cover;
+      background-attachment: fixed;
+      color: white;
+      min-height: 100vh;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      background: rgba(0, 0, 0, 0.6);
+      border-radius: 15px;
+      padding: 20px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(10px);
+      flex: 1;
+    }
+
+    header {
+      margin-bottom: 25px;
+      padding-bottom: 15px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+      color: #fff;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+    }
+
+    .subtitle {
+      font-size: 1.2rem;
+      color: #f8f9fa;
+      margin-bottom: 20px;
+    }
+
+    .content {
+      display: flex;
+      flex-direction: column;
+      gap: 25px;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .card-title {
+      font-size: 1.5rem;
+      margin-bottom: 15px;
+      color: #7ed6df;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    #qr-reader {
+      width: 100%;
+      max-width: 400px;
+      margin: 0 auto;
+      background: rgba(0, 0, 0, 0.5);
+      border-radius: 12px;
+      padding: 15px;
+    }
+
+    #result-box {
+      margin-top: 20px;
+      font-size: 1.3rem;
+      background: rgba(0, 0, 0, 0.5);
+      padding: 20px;
+      border-radius: 10px;
+      display: inline-block;
+      min-width: 300px;
+      min-height: 70px;
+      border-left: 4px solid #4CAF50;
+      word-break: break-word;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .buttons {
+      margin-top: 25px;
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      padding: 14px 25px;
+      border: none;
+      border-radius: 50px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 160px;
+      justify-content: center;
+    }
+
+    button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    .add {
+      background: linear-gradient(to right, #1e90ff, #00bfff);
+      color: white;
+    }
+
+    .disbursing {
+      background: linear-gradient(to right, #4834d4, #686de0);
+      color: white;
+    }
+
+    .cancel {
+      background: linear-gradient(to right, #636e72, #b2bec3);
+      color: white;
+    }
+
+    .sheet-link {
+      padding: 15px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      margin-top: 20px;
+    }
+
+    .sheet-link a {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: #7ed6df;
+      text-decoration: none;
+      font-size: 1.2rem;
+      padding: 15px 30px;
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 50px;
+      transition: all 0.3s ease;
+      width: 100%;
+      justify-content: center;
+    }
+
+    .sheet-link a:hover {
+      background: rgba(0, 0, 0, 0.5);
+      transform: scale(1.05);
+    }
+
+    .instructions {
+      text-align: left;
+      margin-top: 20px;
+      padding: 15px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 10px;
+    }
+
+    .instructions h3 {
+      margin-bottom: 10px;
+      color: #7ed6df;
+    }
+
+    .instructions ol {
+      padding-left: 20px;
+      margin-bottom: 15px;
+    }
+
+    .instructions li {
+      margin-bottom: 8px;
+      line-height: 1.5;
+    }
+
+    .status {
+      margin-top: 20px;
+      font-size: 1rem;
+      color: #dfe6e9;
+    }
+
+    .notification {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      padding: 15px 20px;
+      border-radius: 8px;
+      background: #4CAF50;
+      color: white;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      transform: translateX(100%);
+      transition: transform 0.3s ease;
+      z-index: 1000;
+    }
+
+    .notification.show {
+      transform: translateX(0);
+    }
+
+    .notification.error {
+      background: #d63031;
+    }
+
+    .pending-data {
+      margin-top: 20px;
+      padding: 15px;
+      background: rgba(255, 193, 7, 0.2);
+      border-radius: 10px;
+      text-align: left;
+    }
+
+    .pending-data h3 {
+      color: #fdcb6e;
+      margin-bottom: 10px;
+    }
+
+    #pending-list {
+      max-height: 150px;
+      overflow-y: auto;
+    }
+
+    .pending-item {
+      padding: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 5px;
+      margin-bottom: 5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .retry-btn {
+      background: #00bfff;
+      color: white;
+      border: none;
+      border-radius: 3px;
+      padding: 3px 8px;
+      cursor: pointer;
+    }
+
+    .creator-signature {
+      margin-top: 30px;
+      text-align: center;
+      font-size: 0.85rem;
+      color: rgba(255, 255, 255, 0.6);
+      font-style: italic;
+      padding: 10px;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        padding: 15px;
+      }
+      
+      h1 {
+        font-size: 2rem;
+      }
+      
+      .buttons {
+        flex-direction: column;
+        align-items: center;
+      }
+      
+      button {
+        width: 100%;
+        max-width: 300px;
+      }
+      
+      #result-box {
+        min-width: 250px;
+        font-size: 1.1rem;
+        padding: 15px;
+      }
+      
+      .sheet-link a {
+        font-size: 1rem;
+        padding: 12px 20px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      h1 {
+        font-size: 1.8rem;
+      }
+      
+      .card-title {
+        font-size: 1.3rem;
+      }
+      
+      #result-box {
+        min-width: 200px;
+        font-size: 1rem;
+        padding: 12px;
+      }
+      
+      button {
+        padding: 12px 20px;
+        font-size: 1rem;
+      }
+      
+      .creator-signature {
+        font-size: 0.75rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1><i class="fas fa-warehouse"></i> Almaza Bay Warehouse</h1>
+      <p class="subtitle">Inventory Management System</p>
+    </header>
+    
+    <div class="content">
+      <div class="card">
+        <h2 class="card-title"><i class="fas fa-qrcode"></i> QR Code Scanner</h2>
+        <div id="qr-reader"></div>
+        <div id="result-box">Scan a QR Code to begin...</div>
+      </div>
+      
+      <div class="card">
+        <h2 class="card-title"><i class="fas fa-tasks"></i> Actions</h2>
+        <div class="buttons">
+          <button class="add" onclick="sendData('Add')">
+            <i class="fas fa-plus-circle"></i> Add
+          </button>
+          <button class="disbursing" onclick="sendData('Disbursing')">
+            <i class="fas fa-hand-holding"></i> Disbursing
+          </button>
+          <button class="cancel" onclick="cancelScan()">
+            <i class="fas fa-times-circle"></i> Cancel
+          </button>
+        </div>
+      </div>
+      
+      <div class="pending-data" id="pending-section" style="display: none;">
+        <h3><i class="fas fa-clock"></i> Pending Data</h3>
+        <div id="pending-list"></div>
+      </div>
+      
+      <div class="sheet-link">
+        <a href="https://docs.google.com/spreadsheets/d/1FtugJQ3OPKKrHYVIVfgW6qr8THl0EF_w6PFH088usjE/edit?gid=0#gid=0" target="_blank">
+          <i class="fas fa-table"></i> View Google Sheet
+        </a>
+      </div>
+      
+      <div class="instructions">
+        <h3><i class="fas fa-info-circle"></i> How to use:</h3>
+        <ol>
+          <li>Allow camera access when prompted</li>
+          <li>Point the camera at a QR code to scan it</li>
+          <li>Select 'Add' to add inventory or 'Disbursing' to remove inventory</li>
+          <li>View the data in the Google Sheet by clicking the link above</li>
+          <li>Use 'Cancel' to reset the scanner</li>
+        </ol>
+        
+        <h3><i class="fas fa-network-wired"></i> Connection Status: <span id="connection-status">Checking...</span></h3>
+      </div>
+    </div>
+    
+    <div class="status">
+      <p>Status: <span id="status-message">Ready to scan</span></p>
+    </div>
+    
+    <div class="creator-signature">
+      Created By Mostafa Abdelazzim
+    </div>
+  </div>
+
+  <div class="notification" id="notification"></div>
+
+  <script src="https://unpkg.com/html5-qrcode"></script>
+  
+  <script>
+    let lastScanned = "";
+    let qrScanner;
+    const scriptUrl = 'https://script.google.com/macros/s/AKfycbxCXCyjjFTYMeEqiiKG_ZT7f0dAg7eDx-5hX30KXjp3CTFcitm_DKq3vycrgaJhHYNdtQ/exec';
+    let pendingData = JSON.parse(localStorage.getItem('pendingData')) || [];
+    let isOnline = navigator.onLine;
+
+    // تهيئة الصفحة
+    document.addEventListener('DOMContentLoaded', function() {
+      updateConnectionStatus();
+      window.addEventListener('online', updateConnectionStatus);
+      window.addEventListener('offline', updateConnectionStatus);
+      
+      startScanner();
+      processPendingData();
+      displayPendingData();
+    });
+
+    // تحديث حالة الاتصال
+    function updateConnectionStatus() {
+      isOnline = navigator.onLine;
+      const statusElement = document.getElementById('connection-status');
+      statusElement.textContent = isOnline ? 'Online' : 'Offline';
+      statusElement.style.color = isOnline ? '#4CAF50' : '#dc3545';
+    }
+
+    // تشغيل الكاميرا
+    function startScanner() {
+      qrScanner = new Html5Qrcode("qr-reader");
+      qrScanner.start(
+        { facingMode: "environment" }, 
+        { fps: 10, qrbox: 250 },
+        qrCodeMessage => {
+          if (lastScanned !== qrCodeMessage) { 
+            lastScanned = qrCodeMessage;
+            document.getElementById("result-box").innerText = "Scanned: " + qrCodeMessage;
+            document.getElementById("status-message").innerText = "QR code scanned successfully";
+            showNotification("QR code scanned successfully!", false);
+          }
+        },
+        errorMessage => {
+          // لا نعرض الأخطاء للمستخدم لتجنب الإزعاج
+        }
+      ).catch(err => {
+        document.getElementById("status-message").innerText = "Camera error: " + err;
+        showNotification("Camera error: " + err, true);
+      });
+    }
+
+    // إظهار الإشعارات
+    function showNotification(message, isError) {
+      const notification = document.getElementById("notification");
+      notification.innerHTML = `<i class="fas ${isError ? 'fa-exclamation-circle' : 'fa-check-circle'}"></i> ${message}`;
+      notification.className = isError ? "notification error" : "notification";
+      notification.classList.add("show");
+      
+      setTimeout(() => {
+        notification.classList.remove("show");
+      }, 3000);
+    }
+
+    // الحصول على التوقيت المحلي بشكل صحيح
+    function getLocalISOTime() {
+      const now = new Date();
+      const timezoneOffset = -now.getTimezoneOffset(); // الحصول على إزاحة التوقيت المحلي بالدقائق
+      const offsetHours = Math.floor(timezoneOffset / 60);
+      const offsetMinutes = timezoneOffset % 60;
+      
+      // تنسيق التاريخ والوقت مع إزاحة التوقيت
+      const pad = n => n.toString().padStart(2, '0');
+      const localISO = now.getFullYear() + '-' +
+        pad(now.getMonth() + 1) + '-' +
+        pad(now.getDate()) + 'T' +
+        pad(now.getHours()) + ':' +
+        pad(now.getMinutes()) + ':' +
+        pad(now.getSeconds()) + 
+        (timezoneOffset >= 0 ? '+' : '-') +
+        pad(offsetHours) + ':' +
+        pad(offsetMinutes);
+      
+      return localISO;
+    }
+
+    // إرسال البيانات إلى جوجل شيت
+    function sendData(actionType) {
+      if (!lastScanned) {
+        document.getElementById("status-message").innerText = "Please scan a QR code first!";
+        showNotification("Please scan a QR code first!", true);
+        return;
+      }
+      
+      document.getElementById("status-message").innerText = "Sending data to Google Sheet...";
+      showNotification("Sending data to Google Sheet...", false);
+      
+      const data = {
+        action: actionType,
+        data: lastScanned,
+        timestamp: getLocalISOTime() // استخدام التوقيت المحلي المصحح
+      };
+      
+      if (!isOnline) {
+        // حفظ البيانات مؤقتًا إذا كان الاتصال غير متاح
+        saveDataOffline(data);
+        return;
+      }
+      
+      // استخدام طلب GET مع Query Parameters
+      const queryString = Object.keys(data)
+        .map(key => `${encodeURIComponent(key)}=${encodeURIComponent(data[key])}`)
+        .join('&');
+      
+      const urlWithParams = `${scriptUrl}?${queryString}`;
+      
+      fetch(urlWithParams, {
+        method: 'GET',
+        mode: 'no-cors'
+      })
+      .then(() => {
+        document.getElementById("status-message").innerText = `"${actionType}" action sent successfully for: ${lastScanned}`;
+        showNotification(`"${actionType}" action sent successfully!`, false);
+        
+        // إعادة تعيين الماسح بعد إرسال البيانات بنجاح
+        setTimeout(() => {
+          cancelScan();
+        }, 2000);
+      })
+      .catch(error => {
+        // في حالة الخطأ، حفظ البيانات مؤقتًا
+        saveDataOffline(data);
+        document.getElementById("status-message").innerText = "Error sending data. Saved offline.";
+        showNotification("Error sending data. Saved offline.", true);
+      });
+    }
+
+    // حفظ البيانات في حالة عدم الاتصال
+    function saveDataOffline(data) {
+      pendingData.push(data);
+      localStorage.setItem('pendingData', JSON.stringify(pendingData));
+      displayPendingData();
+      document.getElementById("status-message").innerText = "Data saved offline. Will send when online.";
+      showNotification("Data saved offline. Will send when online.", false);
+    }
+
+    // معالجة البيانات المعلقة عند عودة الاتصال
+    function processPendingData() {
+      if (pendingData.length > 0 && isOnline) {
+        document.getElementById("status-message").innerText = "Processing pending data...";
+        
+        // محاولة إرسال كل البيانات المعلقة
+        const failedData = [];
+        
+        pendingData.forEach((data, index) => {
+          const queryString = Object.keys(data)
+            .map(key => `${encodeURIComponent(key)}=${encodeURIComponent(data[key])}`)
+            .join('&');
+          
+          const urlWithParams = `${scriptUrl}?${queryString}`;
+          
+          fetch(urlWithParams, {
+            method: 'GET',
+            mode: 'no-cors'
+          })
+          .then(() => {
+            // بيانات تم إرسالها بنجاح
+          })
+          .catch(() => {
+            // فشل الإرسال، حفظ للتحاولة لاحقًا
+            failedData.push(data);
+          });
+        });
+        
+        // تحديث البيانات المعلقة
+        pendingData = failedData;
+        localStorage.setItem('pendingData', JSON.stringify(pendingData));
+        displayPendingData();
+        
+        if (failedData.length === 0) {
+          document.getElementById("status-message").innerText = "All pending data sent successfully";
+          showNotification("All pending data sent successfully", false);
+        } else {
+          document.getElementById("status-message").innerText = `Sent ${pendingData.length - failedData.length} items, ${failedData.length} failed`;
+          showNotification(`Some data failed to send. ${failedData.length} items remaining.`, true);
+        }
+      }
+    }
+
+    // عرض البيانات المعلقة
+    function displayPendingData() {
+      const pendingList = document.getElementById("pending-list");
+      const pendingSection = document.getElementById("pending-section");
+      
+      if (pendingData.length > 0) {
+        pendingSection.style.display = "block";
+        pendingList.innerHTML = "";
+        
+        pendingData.forEach((data, index) => {
+          const item = document.createElement("div");
+          item.className = "pending-item";
+          item.innerHTML = `
+            <div>${data.action}: ${data.data}</div>
+            <button class="retry-btn" onclick="retrySend(${index})">Retry</button>
+          `;
+          pendingList.appendChild(item);
+        });
+      } else {
+        pendingSection.style.display = "none";
+      }
+    }
+
+    // إعادة محاولة إرسال بيانات محددة
+    function retrySend(index) {
+      if (index >= 0 && index < pendingData.length) {
+        const data = pendingData[index];
+        
+        const queryString = Object.keys(data)
+          .map(key => `${encodeURIComponent(key)}=${encodeURIComponent(data[key])}`)
+          .join('&');
+        
+        const urlWithParams = `${scriptUrl}?${queryString}`;
+        
+        fetch(urlWithParams, {
+          method: 'GET',
+          mode: 'no-cors'
+        })
+        .then(() => {
+          // إزالة البيانات من القائمة عند النجاح
+          pendingData.splice(index, 1);
+          localStorage.setItem('pendingData', JSON.stringify(pendingData));
+          displayPendingData();
+          document.getElementById("status-message").innerText = "Data sent successfully";
+          showNotification("Data sent successfully", false);
+        })
+        .catch(error => {
+          document.getElementById("status-message").innerText = "Failed to send data";
+          showNotification("Failed to send data", true);
+        });
+      }
+    }
+
+    function cancelScan() {
+      lastScanned = "";
+      document.getElementById("result-box").innerText = "Scan a QR Code to begin...";
+      document.getElementById("status-message").innerText = "Scan cancelled. Ready to scan again.";
+      showNotification("Scan cancelled. Ready to scan again.", false);
+    }
+
+    // التحقق من الاتصال كل 30 ثانية
+    setInterval(() => {
+      const wasOnline = isOnline;
+      updateConnectionStatus();
+      
+      if (wasOnline !== isOnline) {
+        if (isOnline) {
+          showNotification("Connection restored", false);
+          processPendingData();
+        } else {
+          showNotification("Connection lost", true);
+        }
+      }
+    }, 30000);
+  </script>
+</body>
+</html>
